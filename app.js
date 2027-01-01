@@ -829,7 +829,7 @@ function miniMap(c, live, region) {
 // The back also carries the look-alikes, when there are any, in a row under the explanation the way the capital
 // and region sit under the map. They were a block of their own above Next, which took room from the card
 // whenever it appeared; behind the tap the screen is the same every time (Seb, 21 Dec 2026).
-function infoCard(c, state, alike = [], said, live) {
+function infoCard(c, state, alike = [], said, map = miniMap(c)) {
   const fact = (label, value) => value && el("span", "fact", el("span", null, label), el("b", null, value));
   const faces = [];   // each: the element, and what a screen reader hears for it
   const p = player(c);
@@ -845,7 +845,8 @@ function infoCard(c, state, alike = [], said, live) {
   // The map carries it as a gift tag. The next face has it in its own script with the line, for a country that
   // has either; for the rest the tag has said it all.
   const x = festive() && xmas[c.c];
-  faces.push([el("span", "face front", miniMap(c, live), x && el("span", "xtag", x[2] || x[1]), el("span", "facts", fact("Capital", c.cap), fact("Region", c.s))), `Map, capital and region of ${c.n}.`]);
+  const mapLabel = map.getAttribute("aria-label");
+  faces.push([el("span", "face front", map, x && el("span", "xtag", x[2] || x[1]), el("span", "facts", fact("Capital", c.cap), fact("Region", c.s))), mapLabel || `Map, capital and region of ${c.n}.`]);
   if (x && (x[2] || x[3])) {
     const greet = el("b", "xgreet", x[1]);
     greet.dir = "auto";
@@ -1139,12 +1140,13 @@ function feedback(cur, now) {
   const shown = flag(c.c, 400, c.n), hatted = cur.ok && festive() && el("span", "hatted", shown);
   if (hatted) hatted.insertAdjacentHTML("beforeend", HAT);
   const top = shaped(stage(hatted || shown), c.c);
-  const card = infoCard(c, cur, alike, said, true);
   const region = show.answerRegion && atlas.regions.find(r => r.codes.includes(c.c));
-  const mapButton = region && button("answer-region", "Region map", () => showAnswerRegion(region, c, due));
-  if (mapButton) mapButton.setAttribute("aria-haspopup", "dialog");
+  const map = region ? regionMap(region, null, {
+    highlight: c.c,
+    hide: code => code !== c.c && due.has(code),
+  }) : miniMap(c, true);
   out.append(verdict, body(top, el("h1", "name", c.n), hintLine(c.c),
-    mapButton ? el("div", "answer-card", card, mapButton) : card));
+    infoCard(c, cur, alike, said, map)));
 
   const next = button("btn primary", "Next", () => { session.last = cur.id; session.avoid = new Set(cur.shown); session.cur = null; fit(); render(); });
   next.dataset.focus = "";
@@ -1211,17 +1213,6 @@ function viewMap() {
   return [el("div", "mapbar", arrow("Previous region", "M15 5l-7 7 7 7", -1), list, arrow("Next region", "M9 5l7 7-7 7", 1)),
     el("div", "mapcard", map, names)];
 }
-function showAnswerRegion(region, country, due) {
-  const dialog = $("answer-region");
-  const close = button("btn", "Close", () => dialog.close());
-  const hide = code => code !== country.c && due.has(code);
-  dialog.replaceChildren(
-    el("div", "region-head", el("h2", "name", region.name), close),
-    el("p", "help", country.n + (region.codes.some(hide) ? " · Flags still due today are hidden." : "")),
-    regionMap(region, null, { highlight: country.c, hide }));
-  dialog.showModal();
-}
-
 function regionMap(region, go, { highlight, hide = () => false } = {}) {
   const f = atlas.frame(region), inside = new Set(region.codes);
   let unit = 0, pins = [];   // unit: drawn units (degrees) for each pixel of the plan, which the pins are in
@@ -1390,7 +1381,7 @@ function showDetail(code) {
   d.scrollTop = 0;
 }
 // A tap outside the box closes it (the backdrop counts as the dialog itself, and so does its own padding).
-for (const id of ["detail", "hintedit", "answer-region"]) $(id).addEventListener("click", (e) => {
+for (const id of ["detail", "hintedit"]) $(id).addEventListener("click", (e) => {
   const d = e.currentTarget, r = d.getBoundingClientRect();
   if (e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) d.close();
 });
@@ -1478,7 +1469,7 @@ function viewSettings() {
   out.push(el("section", "set", el("h2", null, "After an answer"),
     pick("answerregion", "Region map", [["", "Off"], ["on", "On"]], show.answerRegion ? "on" : "",
       v => { show.answerRegion = !!v; keepShow(); }),
-    el("p", "help", "Adds a button to the answer map so you can explore the surrounding region."),
+    el("p", "help", "Shows the surrounding region on the answer card instead of the close-up country map."),
     pick("footballer", "Famous footballer", [["", "Off"], ["on", "On"]], show.footballer ? "on" : "", (v) => setShow(v && "now")),
     show.footballer && pick("fbkind", "Which player", [["now", "Current"], ["legend", "Legend"]], show.footballer, setShow),
     el("p", "help", `Shows a card of the country's best-known footballer first; tap it for the map, and again for the explanation. ${have("now")} countries have a current player and ${have("legend")} a legend; where one is missing the other is shown. The ratings are our own estimates.`)));

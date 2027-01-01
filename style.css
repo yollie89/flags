@@ -133,10 +133,6 @@ button.infocard { cursor: pointer; transition: transform 0.08s; }
 button.infocard:active { transform: scale(0.985); }
 button.infocard:has(.map.live:active) { transform: none; }   /* a finger on the map doesn't shrink the card: that redrew the map just as a drag began */
 .front { display: flex; flex-direction: column; height: 100%; }
-.answer-card { position: relative; height: 250px; }
-.answer-card .infocard { height: 100%; }
-.answer-region { position: absolute; top: 8px; left: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); font-weight: 600; cursor: pointer; }
-.answer-card:not(:has(.front:not([hidden]))) .answer-region { display: none; }
 .face[hidden] { display: none; }
 /* The footballer's card (Settings: Famous footballer): our own take on a football card, upright in the middle. */
 .player { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; container-type: size; }   /* pinned to the card: Safari measured height: 100% from the card's height before it was squeezed to fit */
@@ -319,10 +315,6 @@ button.alikeitem { cursor: pointer; }
 dialog { border: 0; border-radius: var(--R); padding: var(--pad); background: var(--card); color: var(--ink); width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); }
 dialog[open] { display: flex; flex-direction: column; gap: var(--gap); }
 dialog::backdrop { background: rgb(8 13 22 / 0.6); }
-#answer-region { width: min(920px, calc(100vw - 24px)); height: min(720px, calc(100dvh - 32px)); gap: 8px; }
-#answer-region .map { overflow: hidden; border-radius: var(--r); background: var(--well); }
-.region-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.region-head .btn { flex: none; }
 dialog .stage { height: 196px; flex: none; }
 .close { align-self: flex-end; margin: -12px 0 -12px; }
 .scheds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -415,7 +407,7 @@ main > .legend { margin-top: -8px; }
   body.learning .typed .body { flex: 0 1 auto; }
   body.learning .typed .body > .stage { flex: 0 1 var(--stage, 220px); min-height: 56px; }
   /* The card takes whatever height is left over, so the screen is filled and never cramped. */
-  body.learning .body > :is(.infocard, .answer-card) { flex: 1 1000 220px; min-height: 150px; }
+  body.learning .body > .infocard { flex: 1 1000 220px; min-height: 150px; }
   body.learning .rest .body, body.learning .ask .body:has(> .hint) { justify-content: center; }
   body.learning .ask .stage:has(> .name) { height: auto; container-type: normal; }   /* the name and what to do with it stand together */
   /* Picking a flag: the choices are at the bottom, near the thumb, and the name stands in the space over them, by its
